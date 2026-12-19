@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>恶魔轮盘 · Devil's Roulette</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════ 通用音效开关 ═══════════ -->
+<button id="btn-mute" class="mute-btn" title="音效开关 (M)" aria-label="音效开关">🔊</button>
+
+<!-- ═══════════ 开始界面 ═══════════ -->
+<section id="screen-start" class="screen active">
+  <div class="start-wrap">
+    <header class="title-block">
+      <h1 class="game-title">恶魔轮盘</h1>
+      <p class="game-sub">DEVIL&rsquo;S ROULETTE &nbsp;·&nbsp; 十二号霰弹枪 &nbsp;·&nbsp; 一人进,一人出</p>
+    </header>
+
+    <div class="start-grid">
+      <!-- 规则说明 -->
+      <article class="panel rules-panel">
+        <h2 class="panel-title">游戏规则</h2>
+
+        <section class="rule-block">
+          <h3><span class="idx">01</span>轮盘选项</h3>
+          <p>轮盘共 <b>8 个固定凹槽</b>,每回合重新装填。凹槽分为三类:</p>
+          <ul class="slot-list">
+            <li><i class="dot dot-bullet"></i><b>弹位</b> —— 内含一发霰弹,分为<span class="tag-live">红色实弹</span>与<span class="tag-blank">蓝色空包弹</span>,分布随机。</li>
+            <li><i class="dot dot-item"></i><b>道具位</b> —— 指针停靠即拾取该格道具,回合结束。</li>
+            <li><i class="dot dot-empty"></i><b>空膛位</b> —— 未装填的枪膛,停靠后无任何效果。</li>
+          </ul>
+          <p class="muted">指针位于正上方,旋转后<b>减速停靠</b>并立即结算对应效果。实弹/空包在被点亮前均为未知,被透视镜或停靠揭示后对所有人公开。指针<b>按固定顺序逐格推进</b> —— 与原版弹巢一致。</p>
+        </section>
+
+        <section class="rule-block">
+          <h3><span class="idx">02</span>道具系统</h3>
+          <ul class="item-list" id="rules-item-list">
+            <li><b>急救包</b> —— 恢复 1 点生命值(不超过本回合上限)。</li>
+            <li><b>弹药盒</b> —— 重新装填转轮(未使用弹位内容重置),并立刻让你多转一次。</li>
+            <li><b>幸运转盘</b> —— 本回合内立刻多转一次轮盘。</li>
+            <li><b>铁手铐</b> —— 指定一名对手,令其下一次行动被跳过。</li>
+            <li><b>手锯</b> —— 你的下一发实弹命中造成 2 点伤害。</li>
+            <li><b>肾上腺素</b> —— 随机夺取一名对手的道具并立即使用。</li>
+            <li><b>透视镜</b> —— 揭示轮盘上所有未揭晓弹位的实弹/空包。</li>
+          </ul>
+          <p class="muted">道具在「道具阶段」使用,可连续使用多件;手铐需要额外指定目标。</p>
+          <p class="muted"><b style="color:#ffd166">操作:</b>轮到自己时,左侧玩家卡片上会亮起<b>金色道具标签</b>——<b>直接点击它即可使用</b>(鼠标悬停可看效果说明)。用完按 <b>空格</b> 或点「目标选择 →」进入选目标阶段,再点目标按钮开枪。</p>
+        </section>
+
+        <section class="rule-block">
+          <h3><span class="idx">03</span>回合流程</h3>
+          <ol class="flow-list">
+            <li><b>装填</b> —— 每回合重新装填转轮,生命上限变化(2 → 3 → 3),并补发道具。</li>
+            <li><b>道具阶段</b> —— 使用任意道具(可跳过)。</li>
+            <li><b>选择目标</b> —— 选择「自己」或任意一名对手。</li>
+            <li><b>旋转</b> —— 指针减速停靠,结算效果。</li>
+          </ol>
+          <ul class="dot-rules">
+            <li>实弹命中 → 目标 <b>-1 生命</b>(手锯生效时 -2)。</li>
+            <li>空包弹且瞄准<b>自己</b> → <b>保留回合</b>,继续行动。</li>
+            <li>命中道具位 → 获得该道具,回合结束。</li>
+            <li>生命归零 → 前两回合消耗 1 条命并复活;<b>第三回合起直接淘汰</b>。</li>
+            <li>手铐生效时,目标回合被直接跳过。</li>
+            <li>第三回合结束后进入<b>加倍模式</b>:生命上限递减、实弹递增,直到分出胜负。</li>
+          </ul>
+        </section>
+
+        <section class="rule-block">
+          <h3><span class="idx">04</span>胜负条件与计分</h3>
+          <p>每名参与者拥有 <b>2 条命</b>与一条<b>分数累计线</b>。当场上只剩 1 人时对局结束;第三回合起为<b>突然死亡</b>,倒下即淘汰。最终按<b>存活优先、分数次之</b>排名结算。</p>
+          <table class="score-table">
+            <tr><td>造成 1 点伤害</td><td>+25</td></tr>
+            <tr><td>造成致命一击</td><td>+200</td></tr>
+            <tr><td>淘汰一名对手</td><td>+100</td></tr>
+            <tr><td>回合结束每点剩余生命</td><td>+10</td></tr>
+            <tr><td>拾取一件道具</td><td>+10</td></tr>
+          </table>
+        </section>
+      </article>
+
+      <!-- 玩家设置 -->
+      <article class="panel setup-panel">
+        <h2 class="panel-title">玩家设置</h2>
+        <div id="player-setup" class="player-setup"></div>
+        <button id="btn-add-player" class="btn ghost small">+ 添加玩家</button>
+        <p class="muted small">2 ~ 4 名参与者。勾选 <b>AI</b> 后由电脑接管,恶魔庄家会主动使用道具并计算实弹概率。</p>
+
+        <h2 class="panel-title" style="margin-top:18px">难度</h2>
+        <div class="seg" id="seg-difficulty">
+          <button data-diff="easy" class="seg-btn">轻松</button>
+          <button data-diff="normal" class="seg-btn active">标准</button>
+          <button data-diff="hard" class="seg-btn">残酷</button>
+        </div>
+        <p class="muted small" id="diff-desc">标准:AI 使用道具并按实弹概率择优瞄准。</p>
+
+        <h2 class="panel-title" style="margin-top:18px">画面选项</h2>
+        <label class="switch-row">
+          <input type="checkbox" id="chk-spin-anim" checked />
+          <span class="switch-box" aria-hidden="true"></span>
+          <span class="switch-text">
+            <b>转盘动画</b>
+            <em id="spin-anim-desc">开启:指针旋转并减速停靠。</em>
+          </span>
+        </label>
+
+        <div class="start-actions">
+          <button id="btn-start" class="btn primary">开始游戏</button>
+          <button id="btn-help" class="btn ghost">规则速览</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 游戏界面 ═══════════ -->
+<section id="screen-game" class="screen">
+  <header class="hud">
+    <div class="hud-left">
+      <span class="hud-tag" id="hud-round">第一回合</span>
+      <span class="hud-sep"></span>
+      <span class="hud-stats" id="hud-stats"></span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-tag danger" id="hud-turn">等待开始</span>
+      <span class="hud-tag keys">空格 阶段推进 · 1~4 选择目标 · M 静音</span>
+      <button id="btn-restart" class="btn ghost tiny">重新开始</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <!-- 玩家面板 -->
+    <aside class="side players-side">
+      <h3 class="side-title">参与者</h3>
+      <div id="players-panel" class="players-panel"></div>
+    </aside>
+
+    <!-- 轮盘 -->
+    <section class="wheel-area">
+      <div class="wheel-holder">
+        <canvas id="wheel" width="560" height="560" aria-label="恶魔轮盘"></canvas>
+        <div class="wheel-overlay" id="wheel-overlay"></div>
+      </div>
+      <div class="turn-hint" id="turn-hint">按「开始游戏」进入战场</div>
+      <div class="target-row" id="target-row"></div>
+    </section>
+
+    <!-- 日志 -->
+    <aside class="side log-side">
+      <h3 class="side-title">回合日志</h3>
+      <ol class="log" id="log"></ol>
+    </aside>
+  </main>
+</section>
+
+<!-- ═══════════ 结算界面 ═══════════ -->
+<section id="screen-result" class="screen">
+  <div class="result-wrap">
+    <h2 class="result-title" id="result-title">结算</h2>
+    <div class="result-table" id="result-table"></div>
+    <div class="result-detail" id="result-detail"></div>
+    <div class="start-actions">
+      <button id="btn-again" class="btn primary">再来一局</button>
+      <button id="btn-home" class="btn ghost">返回主菜单</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 弹窗 ═══════════ -->
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h3 id="modal-title">提示</h3>
+    <p id="modal-text"></p>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
